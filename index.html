@@ -685,7 +685,7 @@
         <div class="result-card">
           <div class="result-label" data-i18n="res_wax">Κερί</div>
           <div class="result-value">
-            <span id="wax-output">80</span><span class="result-unit" data-i18n="unit_gr">γρ</span>
+            <span id="wax-output">85</span><span class="result-unit" data-i18n="unit_gr">γρ</span>
           </div>
         </div>
 
@@ -698,7 +698,7 @@
       </div>
 
       <div class="formula-note" data-i18n="formula_note">
-        Κερί: ml × 0,8 &nbsp;|&nbsp; Άρωμα: (ml × %) / 100
+        Κερί: ml × 0,85 &nbsp;|&nbsp; Άρωμα: (ml × %) / 100
       </div>
     </section>
   </div>
@@ -755,7 +755,7 @@
         res_wax: 'Κερί',
         res_frag: 'Άρωμα',
         unit_gr: 'γρ',
-        formula_note: 'Κερί: ml × 0,8 &nbsp;|&nbsp; Άρωμα: (ml × %) / 100'
+        formula_note: 'Κερί: ml × 0,85 &nbsp;|&nbsp; Άρωμα: (ml × %) / 100'
       },
       en: {
         page_title: 'KERANTHOS – Candle Calculator & Temperature Guide',
@@ -806,7 +806,7 @@
         res_wax: 'Wax',
         res_frag: 'Fragrance',
         unit_gr: 'g',
-        formula_note: 'Wax: ml × 0.8 &nbsp;|&nbsp; Fragrance: (ml × %) / 100'
+        formula_note: 'Wax: ml × 0.85 &nbsp;|&nbsp; Fragrance: (ml × %) / 100'
       }
     };
 
@@ -880,7 +880,7 @@
       const ml = parseFloat(volumeInput.value) || 0;
       const percent = parseFloat(fragranceInput.value) || 0;
 
-      const waxGrams = ml * 0.8;
+      const waxGrams = ml * 0.85;
       const fragranceMl = (ml * percent) / 100;
 
       waxOutput.textContent = formatNumber(waxGrams);
