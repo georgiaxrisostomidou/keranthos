@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KERANTHOS – Υπολογιστής Κεριών & Πίνακας Θερμοκρασιών</title>
+  <style>
+    :root {
+      --bg: #f2efe8;           /* Εκρού φόντο */
+      --card: #fcfbf7;         /* Ανοιχτό εκρού για κάρτες */
+      --text: #2f3b32;         /* Σκούρο πράσινο-γκρι κείμενο */
+      --muted: #5e6f62;        /* Ήπιο πράσινο-γκρι */
+      --accent: #7e9a7e;       /* Ανοιχτό πράσινο (sage) */
+      --accent-soft: #e5ede3;  /* Πολύ ανοιχτό παστέλ πράσινο */
+      --border: #d6dcd3;       /* Απαλό πράσινο-εκρού περίγραμμα */
+      --row-hover: #eff4ee;    /* Απαλό πράσινο hover */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      overflow-x: hidden; /* Αποτρέπει το οριζόντιο κούνημα όλης της σελίδας */
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+    }
+
+    /* Επάνω μπάρα με εναλλαγή γλώσσας */
+    .top-bar {
+      width: 100%;
+      max-width: 1520px;
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: 0 4px 12px rgba(47, 59, 50, 0.05);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Λογότυπο */
+    .brand-header {
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    .brand-logo {
+      width: 140px;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 26px rgba(47, 59, 50, 0.08);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 24px;
+      width: 100%;
+      max-width: 1520px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 28px;
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(47, 59, 50, 0.07);
+      border: 1px solid var(--border);
+      width: 100%;
+      min-width: 0;
+    }
+
+    header {
+      margin-bottom: 20px;
+    }
+
+    .calc-card header {
+      text-align: center;
+    }
+
+    header h1, header h2 {
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+    }
+
+    header h2 {
+      font-size: 1.3rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Tabs για τους πίνακες */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--row-hover);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+      width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    thead {
+      background: var(--accent-soft);
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 14px;
+      font-weight: 600;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: var(--row-hover);
+    }
+
+    td:first-child {
+      font-weight: 600;
+      white-space: normal;
+      min-width: 155px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Υπολογιστής */
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 14px 48px 14px 16px;
+      font-size: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(126, 154, 126, 0.2);
+    }
+
+    .unit {
+      position: absolute;
+      right: 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    .preset-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--row-hover);
+    }
+
+    .preset-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .results {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .result-card {
+      background: var(--accent-soft);
+      padding: 18px 12px;
+      border-radius: 14px;
+      text-align: center;
+      border: 1px solid rgba(126, 154, 126, 0.18);
+    }
+
+    .result-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .result-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .result-unit {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-left: 2px;
+    }
+
+    .formula-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1100px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .calc-card {
+        order: -1;
+      }
+    }
+
+    /* ΚΙΝΗΤΑ: Μετατροπή πίνακα σε κάθετες κάρτες (χωρίς οριζόντιο scroll) */
+    @media (max-width: 768px) {
+      body {
+        padding: 14px 12px 32px;
+      }
+      .brand-logo {
+        width: 112px;
+        height: 112px;
+        border-radius: 18px;
+      }
+      .brand-header {
+        margin-bottom: 16px;
+      }
+      .card {
+        padding: 20px 16px;
+        border-radius: 16px;
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .tab-btn {
+        padding: 10px 4px;
+        font-size: 0.82rem;
+        text-align: center;
+      }
+      .result-value {
+        font-size: 1.45rem;
+      }
+
+      /* Καρτοποίηση πίνακα */
+      .table-wrapper {
+        border: none;
+        background: transparent;
+        overflow-x: visible;
+      }
+      table, thead, tbody, th, td, tr {
+        display: block;
+        width: 100%;
+      }
+      thead {
+        display: none;
+      }
+      tbody tr {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        margin-bottom: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(47, 59, 50, 0.04);
+      }
+      tbody tr:last-child {
+        margin-bottom: 0;
+      }
+      tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        white-space: normal;
+        text-align: right;
+        font-size: 0.88rem;
+        gap: 12px;
+      }
+      tbody td:last-child {
+        border-bottom: none;
+      }
+      tbody td::before {
+        content: attr(data-label);
+        font-weight: 500;
+        color: var(--muted);
+        text-align: left;
+      }
+      tbody td:first-child {
+        display: block;
+        background: var(--accent-soft);
+        color: var(--text);
+        font-weight: 700;
+        font-size: 0.95rem;
+        text-align: left;
+        padding: 11px 14px;
+        min-width: 0;
+      }
+      tbody td:first-child::before {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="lang-switch">
+      <button type="button" class="lang-btn active" data-lang="el">EL</button>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <div class="brand-header">
+    <img src="logo.jpg" alt="KERANTHOS Premium Candle Studio" class="brand-logo">
+  </div>
+
+  <div class="layout">
+    <!-- Αριστερά: Πίνακες Θερμοκρασιών -->
+    <section class="card table-card">
+      <header>
+        <h2 data-i18n="guide_title">Οδηγός Θερμοκρασιών</h2>
+        <p data-i18n="guide_sub">Επέλεξε κατηγορία κεριού για να δεις τις προτεινόμενες θερμοκρασίες και χρόνους</p>
+      </header>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="container" data-i18n="tab_container">Δοχείο</button>
+        <button class="tab-btn" data-tab="pillar" data-i18n="tab_pillar">Καλούπι</button>
+        <button class="tab-btn" data-tab="waxmelts" data-i18n="tab_waxmelts">Wax Melts</button>
+      </div>
+
+      <!-- Πίνακας 1: Δοχείο -->
+      <div id="tab-container" class="tab-panel active">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_wax_container">Τύπος Κεριού (Δοχείου)</th>
+                <th data-i18n="th_melt">Θερμοκρασία<br>Λιωσίματος</th>
+                <th data-i18n="th_color">Προσθήκη<br>Χρώματος</th>
+                <th data-i18n="th_frag_temp">Προσθήκη<br>Αρώματος</th>
+                <th data-i18n="th_frag_pct">Ποσοστό<br>Αρώματος</th>
+                <th data-i18n="th_pour">Θερμοκρασία<br>Χύτευσης</th>
+                <th data-i18n="th_cure">Χρόνος<br>Ωρίμανσης</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="wax_soft_soy">Σόγια (Soft Soy)</td>
+                <td data-label="Θερμοκρασία Λιωσίματος" data-i18n-label="lbl_melt">75°C – 80°C</td>
+                <td data-label="Προσθήκη Χρώματος" data-i18n-label="lbl_color">75°C</td>
+                <td data-label="Προσθήκη Αρώματος" data-i18n-label="lbl_frag_temp">65°C – 70°C</td>
+                <td data-label="Ποσοστό Αρώματος" data-i18n-label="lbl_frag_pct">8% – 10%</td>
+                <td data-label="Θερμοκρασία Χύτευσης" data-i18n-label="lbl_pour">50°C – 55°C</td>
+                <td data-label="Χρόνος Ωρίμανσης" data-i18n-label="lbl_cure" data-i18n="d_10_14">10 – 14 ημέρες</td>
+              </tr>
+              <tr>
+                <td data-i18n="wax_rapeseed">Ελαιοκράμβη (Rapeseed)</td>
+                <td data-label="Θερμοκρασία Λιωσίματος" data-i18n-label="lbl_melt">70°C – 75°C</td>
+                <td data-label="Προσθήκη Χρώματος" data-i18n-label="lbl_color">70°C</td>
+                <td data-label="Προσθήκη Αρώματος" data-i18n-label="lbl_frag_temp">60°C – 65°C</td>
+                <td data-label="Ποσοστό Αρώματος" data-i18n-label="lbl_frag_pct">8% – 10%</td>
+                <td data-label="Θερμοκρασία Χύτευσης" data-i18n-label="lbl_pour">50°C – 55°C</td>
+                <td data-label="Χρόνος Ωρίμανσης" data-i18n-label="lbl_cure" data-i18n="d_7_14">7 – 14 ημέρες</td>
+              </tr>
+              <tr>
+                <td data-i18n="wax_olive">Ελαιόλαδο (Olive)</td>
+                <td data-label="Θερμοκρασία Λιωσίματος" data-i18n-label="lbl_melt">70°C – 75°C</td>
+                <td data-label="Προσθήκη Χρώματος" data-i18n-label="lbl_color">70°C</td>
+                <td data-label="Προσθήκη Αρώματος" data-i18n-label="lbl_frag_temp">60°C – 65°C</td>
+                <td data-label="Ποσοστό Αρώματος" data-i18n-label="lbl_frag_pct">8% – 10%</td>
+                <td data-label="Θερμοκρασία Χύτευσης" data-i18n-label="lbl_pour">50°C – 55°C</td>
+                <td data-label="Χρόνος Ωρίμανσης" data-i18n-label="lbl_cure" data-i18n="d_7_10">7 – 10 ημέρες</td>
+              </tr>
+              <tr>
+                <td data-i18n="wax_coconut">Καρύδα (Coconut)</td>
+                <td data-label="Θερμοκρασία Λιωσίματος" data-i18n-label="lbl_melt">65°C – 70°C</td>
+                <td data-label="Προσθήκη Χρώματος" data-i18n-label="lbl_color">65°C</td>
+                <td data-label="Προσθήκη Αρώματος" data-i18n-label="lbl_frag_temp">60°C – 65°C</td>
+                <td data-label="Ποσοστό Αρώματος" data-i18n-label="lbl_frag_pct">8% – 12%</td>
+                <td data-label="Θερμοκρασία Χύτευσης" data-i18n-label="lbl_pour">45°C – 55°C</td>
+                <td data-label="Χρόνος Ωρίμανσης" data-i18n-label="lbl_cure" data-i18n="d_5_7">5 – 7 ημέρες</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Πίνακας 2: Καλούπι -->
+      <div id="tab-pillar" class="tab-panel">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_wax_hard">Τύπος Σκληρού Κεριού</th>
+                <th data-i18n="th_melt">Θερμοκρασία<br>Λιωσίματος</th>
+                <th data-i18n="th_color">Προσθήκη<br>Χρώματος</th>
+                <th data-i18n="th_frag_temp">Προσθήκη<br>Αρώματος</th>
+                <th data-i18n="th_frag_pct">Ποσοστό<br>Αρώματος</th>
+                <th data-i18n="th_pour">Θερμοκρασία<br>Χύτευσης</th>
+                <th data-i18n="th_unmold">Χρόνος<br>Ξεκαλουπώματος</th>
+                <th data-i18n="th_cure">Χρόνος<br>Ωρίμανσης</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="wax_soy_pillar">Σόγια (Soy Pillar)</td>
+                <td data-label="Θερμοκρασία Λιωσίματος" data-i18n-label="lbl_melt">80°C – 85°C</td>
+                <td data-label="Προσθήκη Χρώματος" data-i18n-label="lbl_color">75°C – 80°C</td>
+                <td data-label="Προσθήκη Αρώματος" data-i18n-label="lbl_frag_temp">65°C – 70°C</td>
+                <td data-label="Ποσοστό Αρώματος" data-i18n-label="lbl_frag_pct">6% – 8%</td>
+                <td data-label="Θερμοκρασία Χύτευσης" data-i18n-label="lbl_pour">60°C – 65°C</td>
+                <td data-label="Χρόνος Ξεκαλουπώματος" data-i18n-label="lbl_unmold" data-i18n="h_4_6">4 – 6 ώρες</td>
+                <td data-label="Χρόνος Ωρίμανσης" data-i18n-label="lbl_cure" data-i18n="d_10_14">10 – 14 ημέρες</td>
+              </tr>
+              <tr>
+                <td data-i18n="wax_rapeseed">Ελαιοκράμβη (Rapeseed)</td>
+                <td data-label="Θερμοκρασία Λιωσίματος" data-i18n-label="lbl_melt">75°C – 80°C</td>
+                <td data-label="Προσθήκη Χρώματος" data-i18n-label="lbl_color">75°C</td>
+                <td data-label="Προσθήκη Αρώματος" data-i18n-label="lbl_frag_temp">65°C – 70°C</td>
+                <td data-label="Ποσοστό Αρώματος" data-i18n-label="lbl_frag_pct">6% – 8%</td>
+                <td data-label="Θερμοκρασία Χύτευσης" data-i18n-label="lbl_pour">58°C – 63°C</td>
+                <td data-label="Χρόνος Ξεκαλουπώματος" data-i18n-label="lbl_unmold" data-i18n="h_4_6">4 – 6 ώρες</td>
+                <td data-label="Χρόνος Ωρίμανσης" data-i18n-label="lbl_cure" data-i18n="d_7_14">7 – 14 ημέρες</td>
+              </tr>
+              <tr>
+                <td data-i18n="wax_olive_pillar">Ελαιόλαδο (Olive Pillar)</td>
+                <td data-label="Θερμοκρασία Λιωσίματος" data-i18n-label="lbl_melt">75°C – 80°C</td>
+                <td data-label="Προσθήκη Χρώματος" data-i18n-label="lbl_color">75°C</td>
+                <td data-label="Προσθήκη Αρώματος" data-i18n-label="lbl_frag_temp">65°C – 70°C</td>
+                <td data-label="Ποσοστό Αρώματος" data-i18n-label="lbl_frag_pct">6% – 8%</td>
+                <td data-label="Θερμοκρασία Χύτευσης" data-i18n-label="lbl_pour">60°C – 65°C</td>
+                <td data-label="Χρόνος Ξεκαλουπώματος" data-i18n-label="lbl_unmold" data-i18n="h_4_6">4 – 6 ώρες</td>
+                <td data-label="Χρόνος Ωρίμανσης" data-i18n-label="lbl_cure" data-i18n="d_7_10">7 – 10 ημέρες</td>
+              </tr>
+              <tr>
+                <td data-i18n="wax_rape_coco">Ελαιοκράμβη/Καρύδα</td>
+                <td data-label="Θερμοκρασία Λιωσίματος" data-i18n-label="lbl_melt">70°C – 75°C</td>
+                <td data-label="Προσθήκη Χρώματος" data-i18n-label="lbl_color">70°C</td>
+                <td data-label="Προσθήκη Αρώματος" data-i18n-label="lbl_frag_temp">65°C – 68°C</td>
+                <td data-label="Ποσοστό Αρώματος" data-i18n-label="lbl_frag_pct">6% – 8%</td>
+                <td data-label="Θερμοκρασία Χύτευσης" data-i18n-label="lbl_pour">55°C – 60°C</td>
+                <td data-label="Χρόνος Ξεκαλουπώματος" data-i18n-label="lbl_unmold" data-i18n="h_4_6">4 – 6 ώρες</td>
+                <td data-label="Χρόνος Ωρίμανσης" data-i18n-label="lbl_cure" data-i18n="d_7_10">7 – 10 ημέρες</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Πίνακας 3: Wax Melts -->
+      <div id="tab-waxmelts" class="tab-panel">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_wax_hard">Τύπος Σκληρού Κεριού</th>
+                <th data-i18n="th_melt">Θερμοκρασία<br>Λιωσίματος</th>
+                <th data-i18n="th_color">Προσθήκη<br>Χρώματος</th>
+                <th data-i18n="th_frag_temp">Προσθήκη<br>Αρώματος</th>
+                <th data-i18n="th_frag_pct">Ποσοστό<br>Αρώματος</th>
+                <th data-i18n="th_pour">Θερμοκρασία<br>Χύτευσης</th>
+                <th data-i18n="th_unmold">Χρόνος<br>Ξεκαλουπώματος</th>
+                <th data-i18n="th_cure">Χρόνος<br>Ωρίμανσης</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="wax_soy_pillar">Σόγια (Soy Pillar)</td>
+                <td data-label="Θερμοκρασία Λιωσίματος" data-i18n-label="lbl_melt">80°C – 85°C</td>
+                <td data-label="Προσθήκη Χρώματος" data-i18n-label="lbl_color">75°C – 80°C</td>
+                <td data-label="Προσθήκη Αρώματος" data-i18n-label="lbl_frag_temp">65°C – 70°C</td>
+                <td data-label="Ποσοστό Αρώματος" data-i18n-label="lbl_frag_pct">10% – 12%</td>
+                <td data-label="Θερμοκρασία Χύτευσης" data-i18n-label="lbl_pour">60°C – 65°C</td>
+                <td data-label="Χρόνος Ξεκαλουπώματος" data-i18n-label="lbl_unmold" data-i18n="h_2_3">2 – 3 ώρες</td>
+                <td data-label="Χρόνος Ωρίμανσης" data-i18n-label="lbl_cure" data-i18n="d_3_7">3 – 7 ημέρες</td>
+              </tr>
+              <tr>
+                <td data-i18n="wax_rape_456">Ελαιοκράμβη (π.χ. WAX456)</td>
+                <td data-label="Θερμοκρασία Λιωσίματος" data-i18n-label="lbl_melt">75°C – 80°C</td>
+                <td data-label="Προσθήκη Χρώματος" data-i18n-label="lbl_color">75°C</td>
+                <td data-label="Προσθήκη Αρώματος" data-i18n-label="lbl_frag_temp">65°C – 70°C</td>
+                <td data-label="Ποσοστό Αρώματος" data-i18n-label="lbl_frag_pct">10% – 12%</td>
+                <td data-label="Θερμοκρασία Χύτευσης" data-i18n-label="lbl_pour">55°C – 60°C</td>
+                <td data-label="Χρόνος Ξεκαλουπώματος" data-i18n-label="lbl_unmold" data-i18n="h_2_3">2 – 3 ώρες</td>
+                <td data-label="Χρόνος Ωρίμανσης" data-i18n-label="lbl_cure" data-i18n="d_3_7">3 – 7 ημέρες</td>
+              </tr>
+              <tr>
+                <td data-i18n="wax_olive_pillar">Ελαιόλαδο (Olive Pillar)</td>
+                <td data-label="Θερμοκρασία Λιωσίματος" data-i18n-label="lbl_melt">75°C – 80°C</td>
+                <td data-label="Προσθήκη Χρώματος" data-i18n-label="lbl_color">75°C</td>
+                <td data-label="Προσθήκη Αρώματος" data-i18n-label="lbl_frag_temp">65°C – 70°C</td>
+                <td data-label="Ποσοστό Αρώματος" data-i18n-label="lbl_frag_pct">10% – 12%</td>
+                <td data-label="Θερμοκρασία Χύτευσης" data-i18n-label="lbl_pour">60°C – 65°C</td>
+                <td data-label="Χρόνος Ξεκαλουπώματος" data-i18n-label="lbl_unmold" data-i18n="h_2_3">2 – 3 ώρες</td>
+                <td data-label="Χρόνος Ωρίμανσης" data-i18n-label="lbl_cure" data-i18n="d_5_7">5 – 7 ημέρες</td>
+              </tr>
+              <tr>
+                <td data-i18n="wax_rape_coco_660">Ελαιοκράμβη/Καρύδα (π.χ. 660-55M)</td>
+                <td data-label="Θερμοκρασία Λιωσίματος" data-i18n-label="lbl_melt">70°C – 75°C</td>
+                <td data-label="Προσθήκη Χρώματος" data-i18n-label="lbl_color">70°C</td>
+                <td data-label="Προσθήκη Αρώματος" data-i18n-label="lbl_frag_temp">65°C – 68°C</td>
+                <td data-label="Ποσοστό Αρώματος" data-i18n-label="lbl_frag_pct">10% – 12%</td>
+                <td data-label="Θερμοκρασία Χύτευσης" data-i18n-label="lbl_pour">55°C – 60°C</td>
+                <td data-label="Χρόνος Ξεκαλουπώματος" data-i18n-label="lbl_unmold" data-i18n="h_2_3">2 – 3 ώρες</td>
+                <td data-label="Χρόνος Ωρίμανσης" data-i18n-label="lbl_cure" data-i18n="d_3_5">3 – 5 ημέρες</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Δεξιά: Υπολογιστής Κεριών -->
+    <section class="card calc-card">
+      <header>
+        <h1 data-i18n="calc_title">Υπολογιστής Κεριών</h1>
+        <p data-i18n="calc_sub">Υπολογισμός κεριού σε γραμμάρια & αρώματος σε ml</p>
+      </header>
+
+      <div class="field">
+        <label for="volume" data-i18n="label_volume">Χωρητικότητα δοχείου (ml)</label>
+        <div class="input-wrap">
+          <input type="number" id="volume" inputmode="decimal" value="100" min="0" step="any" placeholder="π.χ. 100">
+          <span class="unit">ml</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fragrance" data-i18n="label_fragrance">Ποσοστό αρώματος (%)</label>
+        <div class="preset-group">
+          <button type="button" class="preset-btn" data-percent="8">8%</button>
+          <button type="button" class="preset-btn" data-percent="10">10%</button>
+          <button type="button" class="preset-btn active" data-percent="12">12%</button>
+        </div>
+        <div class="input-wrap">
+          <input type="number" id="fragrance" inputmode="decimal" value="12" min="0" max="100" step="any" placeholder="π.χ. 12">
+          <span class="unit">%</span>
+        </div>
+      </div>
+
+      <div class="results">
+        <div class="result-card">
+          <div class="result-label" data-i18n="res_wax">Κερί</div>
+          <div class="result-value">
+            <span id="wax-output">80</span><span class="result-unit" data-i18n="unit_gr">γρ</span>
+          </div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-label" data-i18n="res_frag">Άρωμα</div>
+          <div class="result-value">
+            <span id="fragrance-output">12</span><span class="result-unit">ml</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="formula-note" data-i18n="formula_note">
+        Κερί: ml × 0,8 &nbsp;|&nbsp; Άρωμα: (ml × %) / 100
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Μεταφράσεις Ελληνικά / Αγγλικά
+    const translations = {
+      el: {
+        page_title: 'KERANTHOS – Υπολογιστής Κεριών & Πίνακας Θερμοκρασιών',
+        guide_title: 'Οδηγός Θερμοκρασιών',
+        guide_sub: 'Επέλεξε κατηγορία κεριού για να δεις τις προτεινόμενες θερμοκρασίες και χρόνους',
+        tab_container: 'Δοχείο',
+        tab_pillar: 'Καλούπι',
+        tab_waxmelts: 'Wax Melts',
+        th_wax_container: 'Τύπος Κεριού (Δοχείου)',
+        th_wax_hard: 'Τύπος Σκληρού Κεριού',
+        th_melt: 'Θερμοκρασία<br>Λιωσίματος',
+        th_color: 'Προσθήκη<br>Χρώματος',
+        th_frag_temp: 'Προσθήκη<br>Αρώματος',
+        th_frag_pct: 'Ποσοστό<br>Αρώματος',
+        th_pour: 'Θερμοκρασία<br>Χύτευσης',
+        th_unmold: 'Χρόνος<br>Ξεκαλουπώματος',
+        th_cure: 'Χρόνος<br>Ωρίμανσης',
+        lbl_melt: 'Θερμοκρασία Λιωσίματος',
+        lbl_color: 'Προσθήκη Χρώματος',
+        lbl_frag_temp: 'Προσθήκη Αρώματος',
+        lbl_frag_pct: 'Ποσοστό Αρώματος',
+        lbl_pour: 'Θερμοκρασία Χύτευσης',
+        lbl_unmold: 'Χρόνος Ξεκαλουπώματος',
+        lbl_cure: 'Χρόνος Ωρίμανσης',
+        wax_soft_soy: 'Σόγια (Soft Soy)',
+        wax_soy_pillar: 'Σόγια (Soy Pillar)',
+        wax_rapeseed: 'Ελαιοκράμβη (Rapeseed)',
+        wax_olive: 'Ελαιόλαδο (Olive)',
+        wax_olive_pillar: 'Ελαιόλαδο (Olive Pillar)',
+        wax_coconut: 'Καρύδα (Coconut)',
+        wax_rape_coco: 'Ελαιοκράμβη/Καρύδα',
+        wax_rape_456: 'Ελαιοκράμβη (π.χ. WAX456)',
+        wax_rape_coco_660: 'Ελαιοκράμβη/Καρύδα (π.χ. 660-55M)',
+        d_10_14: '10 – 14 ημέρες',
+        d_7_14: '7 – 14 ημέρες',
+        d_7_10: '7 – 10 ημέρες',
+        d_5_7: '5 – 7 ημέρες',
+        d_3_7: '3 – 7 ημέρες',
+        d_3_5: '3 – 5 ημέρες',
+        h_4_6: '4 – 6 ώρες',
+        h_2_3: '2 – 3 ώρες',
+        calc_title: 'Υπολογιστής Κεριών',
+        calc_sub: 'Υπολογισμός κεριού σε γραμμάρια & αρώματος σε ml',
+        label_volume: 'Χωρητικότητα δοχείου (ml)',
+        label_fragrance: 'Ποσοστό αρώματος (%)',
+        ph_volume: 'π.χ. 100',
+        ph_fragrance: 'π.χ. 12',
+        res_wax: 'Κερί',
+        res_frag: 'Άρωμα',
+        unit_gr: 'γρ',
+        formula_note: 'Κερί: ml × 0,8 &nbsp;|&nbsp; Άρωμα: (ml × %) / 100'
+      },
+      en: {
+        page_title: 'KERANTHOS – Candle Calculator & Temperature Guide',
+        guide_title: 'Temperature Guide',
+        guide_sub: 'Select a candle category to view recommended temperatures and times',
+        tab_container: 'Container',
+        tab_pillar: 'Pillar (Mold)',
+        tab_waxmelts: 'Wax Melts',
+        th_wax_container: 'Wax Type (Container)',
+        th_wax_hard: 'Hard Wax Type',
+        th_melt: 'Melting<br>Temp',
+        th_color: 'Add<br>Dye/Color',
+        th_frag_temp: 'Add<br>Fragrance',
+        th_frag_pct: 'Fragrance<br>Load',
+        th_pour: 'Pouring<br>Temp',
+        th_unmold: 'Unmolding<br>Time',
+        th_cure: 'Curing<br>Time',
+        lbl_melt: 'Melting Temp',
+        lbl_color: 'Add Dye/Color',
+        lbl_frag_temp: 'Add Fragrance',
+        lbl_frag_pct: 'Fragrance Load',
+        lbl_pour: 'Pouring Temp',
+        lbl_unmold: 'Unmolding Time',
+        lbl_cure: 'Curing Time',
+        wax_soft_soy: 'Soy (Soft Soy)',
+        wax_soy_pillar: 'Soy (Soy Pillar)',
+        wax_rapeseed: 'Rapeseed',
+        wax_olive: 'Olive',
+        wax_olive_pillar: 'Olive (Olive Pillar)',
+        wax_coconut: 'Coconut',
+        wax_rape_coco: 'Rapeseed/Coconut',
+        wax_rape_456: 'Rapeseed (e.g. WAX456)',
+        wax_rape_coco_660: 'Rapeseed/Coconut (e.g. 660-55M)',
+        d_10_14: '10 – 14 days',
+        d_7_14: '7 – 14 days',
+        d_7_10: '7 – 10 days',
+        d_5_7: '5 – 7 days',
+        d_3_7: '3 – 7 days',
+        d_3_5: '3 – 5 days',
+        h_4_6: '4 – 6 hours',
+        h_2_3: '2 – 3 hours',
+        calc_title: 'Candle Calculator',
+        calc_sub: 'Calculate wax in grams & fragrance oil in ml',
+        label_volume: 'Container volume (ml)',
+        label_fragrance: 'Fragrance load (%)',
+        ph_volume: 'e.g. 100',
+        ph_fragrance: 'e.g. 12',
+        res_wax: 'Wax',
+        res_frag: 'Fragrance',
+        unit_gr: 'g',
+        formula_note: 'Wax: ml × 0.8 &nbsp;|&nbsp; Fragrance: (ml × %) / 100'
+      }
+    };
+
+    const langButtons = document.querySelectorAll('.lang-btn');
+    const volumeInput = document.getElementById('volume');
+    const fragranceInput = document.getElementById('fragrance');
+
+    function setLanguage(lang) {
+      const dict = translations[lang];
+      document.documentElement.lang = lang;
+      document.title = dict.page_title;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+
+      document.querySelectorAll('[data-i18n-label]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-label');
+        if (dict[key]) el.setAttribute('data-label', dict[key]);
+      });
+
+      volumeInput.placeholder = dict.ph_volume;
+      fragranceInput.placeholder = dict.ph_fragrance;
+
+      langButtons.forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+      });
+    }
+
+    langButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setLanguage(btn.getAttribute('data-lang'));
+      });
+    });
+
+    // Εναλλαγή καρτελών (tabs)
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+
+        tabButtons.forEach((b) => b.classList.remove('active'));
+        tabPanels.forEach((p) => p.classList.remove('active'));
+
+        btn.classList.add('active');
+        document.getElementById('tab-' + target).classList.add('active');
+      });
+    });
+
+    // Υπολογιστής κεριού & αρώματος
+    const presetButtons = document.querySelectorAll('.preset-btn');
+    const waxOutput = document.getElementById('wax-output');
+    const fragranceOutput = document.getElementById('fragrance-output');
+
+    function formatNumber(num) {
+      return Number.isInteger(num) ? num : parseFloat(num.toFixed(2));
+    }
+
+    function updatePresetActiveState() {
+      const currentVal = parseFloat(fragranceInput.value);
+      presetButtons.forEach((btn) => {
+        const btnVal = parseFloat(btn.getAttribute('data-percent'));
+        btn.classList.toggle('active', currentVal === btnVal);
+      });
+    }
+
+    function calculate() {
+      const ml = parseFloat(volumeInput.value) || 0;
+      const percent = parseFloat(fragranceInput.value) || 0;
+
+      const waxGrams = ml * 0.8;
+      const fragranceMl = (ml * percent) / 100;
+
+      waxOutput.textContent = formatNumber(waxGrams);
+      fragranceOutput.textContent = formatNumber(fragranceMl);
+      updatePresetActiveState();
+    }
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        fragranceInput.value = btn.getAttribute('data-percent');
+        calculate();
+      });
+    });
+
+    volumeInput.addEventListener('input', calculate);
+    fragranceInput.addEventListener('input', calculate);
+
+    calculate();
+  </script>
+</body>
+</html>
