@@ -26,7 +26,7 @@
 
     html, body {
       width: 100%;
-      overflow-x: hidden; /* Αποτρέπει το οριζόντιο κούνημα όλης της σελίδας */
+      overflow-x: hidden;
     }
 
     body {
@@ -226,6 +226,36 @@
 
     .tab-panel.active {
       display: block;
+    }
+
+    /* Επιλογή λειτουργίας ml -> γρ ή γρ -> ml */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--accent-soft);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(126, 154, 126, 0.2);
+    }
+
+    .mode-btn {
+      padding: 10px 8px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(47, 59, 50, 0.08);
     }
 
     /* Υπολογιστής */
@@ -660,11 +690,17 @@
         <p data-i18n="calc_sub">Υπολογισμός κεριού σε γραμμάρια & αρώματος σε ml</p>
       </header>
 
+      <!-- Επιλογή κατεύθυνσης υπολογισμού -->
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" data-mode="mlToGr" data-i18n="mode_ml_to_gr">ml → γρ</button>
+        <button type="button" class="mode-btn" data-mode="grToMl" data-i18n="mode_gr_to_ml">γρ → ml</button>
+      </div>
+
       <div class="field">
-        <label for="volume" data-i18n="label_volume">Χωρητικότητα δοχείου (ml)</label>
+        <label for="amount" id="amount-label" data-i18n="label_volume">Χωρητικότητα δοχείου (ml)</label>
         <div class="input-wrap">
-          <input type="number" id="volume" inputmode="decimal" value="100" min="0" step="any" placeholder="π.χ. 100">
-          <span class="unit">ml</span>
+          <input type="number" id="amount" inputmode="decimal" value="100" min="0" step="any" placeholder="π.χ. 100">
+          <span class="unit" id="amount-unit">ml</span>
         </div>
       </div>
 
@@ -683,9 +719,9 @@
 
       <div class="results">
         <div class="result-card">
-          <div class="result-label" data-i18n="res_wax">Κερί</div>
+          <div class="result-label" id="primary-res-label">Κερί</div>
           <div class="result-value">
-            <span id="wax-output">85</span><span class="result-unit" data-i18n="unit_gr">γρ</span>
+            <span id="primary-output">85</span><span class="result-unit" id="primary-res-unit">γρ</span>
           </div>
         </div>
 
@@ -697,14 +733,13 @@
         </div>
       </div>
 
-      <div class="formula-note" data-i18n="formula_note">
+      <div class="formula-note" id="formula-note">
         Κερί: ml × 0,85 &nbsp;|&nbsp; Άρωμα: (ml × %) / 100
       </div>
     </section>
   </div>
 
   <script>
-    // Μεταφράσεις Ελληνικά / Αγγλικά
     const translations = {
       el: {
         page_title: 'KERANTHOS – Υπολογιστής Κεριών & Πίνακας Θερμοκρασιών',
@@ -747,15 +782,22 @@
         h_4_6: '4 – 6 ώρες',
         h_2_3: '2 – 3 ώρες',
         calc_title: 'Υπολογιστής Κεριών',
-        calc_sub: 'Υπολογισμός κεριού σε γραμμάρια & αρώματος σε ml',
+        calc_sub: 'Μετατροπή ml ↔ γρ & υπολογισμός αρώματος σε ml',
+        mode_ml_to_gr: 'ml → γρ',
+        mode_gr_to_ml: 'γρ → ml',
         label_volume: 'Χωρητικότητα δοχείου (ml)',
+        label_grams: 'Ποσότητα κεριού (γρ)',
         label_fragrance: 'Ποσοστό αρώματος (%)',
         ph_volume: 'π.χ. 100',
+        ph_grams: 'π.χ. 85',
         ph_fragrance: 'π.χ. 12',
         res_wax: 'Κερί',
+        res_ml: 'Όγκος (ml)',
         res_frag: 'Άρωμα',
         unit_gr: 'γρ',
-        formula_note: 'Κερί: ml × 0,85 &nbsp;|&nbsp; Άρωμα: (ml × %) / 100'
+        unit_ml: 'ml',
+        formula_ml_to_gr: 'Κερί: ml × 0,85 &nbsp;|&nbsp; Άρωμα: (ml × %) / 100',
+        formula_gr_to_ml: 'Όγκος: γρ ÷ 0,85 &nbsp;|&nbsp; Άρωμα: (ml × %) / 100'
       },
       en: {
         page_title: 'KERANTHOS – Candle Calculator & Temperature Guide',
@@ -798,23 +840,70 @@
         h_4_6: '4 – 6 hours',
         h_2_3: '2 – 3 hours',
         calc_title: 'Candle Calculator',
-        calc_sub: 'Calculate wax in grams & fragrance oil in ml',
+        calc_sub: 'Convert ml ↔ g & calculate fragrance oil in ml',
+        mode_ml_to_gr: 'ml → g',
+        mode_gr_to_ml: 'g → ml',
         label_volume: 'Container volume (ml)',
+        label_grams: 'Wax weight (g)',
         label_fragrance: 'Fragrance load (%)',
         ph_volume: 'e.g. 100',
+        ph_grams: 'e.g. 85',
         ph_fragrance: 'e.g. 12',
         res_wax: 'Wax',
+        res_ml: 'Volume (ml)',
         res_frag: 'Fragrance',
         unit_gr: 'g',
-        formula_note: 'Wax: ml × 0.85 &nbsp;|&nbsp; Fragrance: (ml × %) / 100'
+        unit_ml: 'ml',
+        formula_ml_to_gr: 'Wax: ml × 0.85 &nbsp;|&nbsp; Fragrance: (ml × %) / 100',
+        formula_gr_to_ml: 'Volume: g ÷ 0.85 &nbsp;|&nbsp; Fragrance: (ml × %) / 100'
       }
     };
 
+    let currentLang = 'el';
+    let currentMode = 'mlToGr'; // 'mlToGr' ή 'grToMl'
+
     const langButtons = document.querySelectorAll('.lang-btn');
-    const volumeInput = document.getElementById('volume');
+    const modeButtons = document.querySelectorAll('.mode-btn');
+    const amountInput = document.getElementById('amount');
+    const amountLabel = document.getElementById('amount-label');
+    const amountUnit = document.getElementById('amount-unit');
     const fragranceInput = document.getElementById('fragrance');
+    const presetButtons = document.querySelectorAll('.preset-btn');
+    const primaryResLabel = document.getElementById('primary-res-label');
+    const primaryOutput = document.getElementById('primary-output');
+    const primaryResUnit = document.getElementById('primary-res-unit');
+    const fragranceOutput = document.getElementById('fragrance-output');
+    const formulaNote = document.getElementById('formula-note');
+
+    function formatNumber(num) {
+      return Number.isInteger(num) ? num : parseFloat(num.toFixed(2));
+    }
+
+    function updateModeUI() {
+      const dict = translations[currentLang];
+      if (currentMode === 'mlToGr') {
+        amountLabel.textContent = dict.label_volume;
+        amountUnit.textContent = dict.unit_ml;
+        amountInput.placeholder = dict.ph_volume;
+        primaryResLabel.textContent = dict.res_wax;
+        primaryResUnit.textContent = dict.unit_gr;
+        formulaNote.innerHTML = dict.formula_ml_to_gr;
+      } else {
+        amountLabel.textContent = dict.label_grams;
+        amountUnit.textContent = dict.unit_gr;
+        amountInput.placeholder = dict.ph_grams;
+        primaryResLabel.textContent = dict.res_ml;
+        primaryResUnit.textContent = dict.unit_ml;
+        formulaNote.innerHTML = dict.formula_gr_to_ml;
+      }
+
+      modeButtons.forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-mode') === currentMode);
+      });
+    }
 
     function setLanguage(lang) {
+      currentLang = lang;
       const dict = translations[lang];
       document.documentElement.lang = lang;
       document.title = dict.page_title;
@@ -829,43 +918,12 @@
         if (dict[key]) el.setAttribute('data-label', dict[key]);
       });
 
-      volumeInput.placeholder = dict.ph_volume;
       fragranceInput.placeholder = dict.ph_fragrance;
+      updateModeUI();
 
       langButtons.forEach((btn) => {
         btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
       });
-    }
-
-    langButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        setLanguage(btn.getAttribute('data-lang'));
-      });
-    });
-
-    // Εναλλαγή καρτελών (tabs)
-    const tabButtons = document.querySelectorAll('.tab-btn');
-    const tabPanels = document.querySelectorAll('.tab-panel');
-
-    tabButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.getAttribute('data-tab');
-
-        tabButtons.forEach((b) => b.classList.remove('active'));
-        tabPanels.forEach((p) => p.classList.remove('active'));
-
-        btn.classList.add('active');
-        document.getElementById('tab-' + target).classList.add('active');
-      });
-    });
-
-    // Υπολογιστής κεριού & αρώματος
-    const presetButtons = document.querySelectorAll('.preset-btn');
-    const waxOutput = document.getElementById('wax-output');
-    const fragranceOutput = document.getElementById('fragrance-output');
-
-    function formatNumber(num) {
-      return Number.isInteger(num) ? num : parseFloat(num.toFixed(2));
     }
 
     function updatePresetActiveState() {
@@ -877,16 +935,39 @@
     }
 
     function calculate() {
-      const ml = parseFloat(volumeInput.value) || 0;
+      const inputVal = parseFloat(amountInput.value) || 0;
       const percent = parseFloat(fragranceInput.value) || 0;
 
-      const waxGrams = ml * 0.85;
-      const fragranceMl = (ml * percent) / 100;
+      let primaryVal = 0;
+      let mlForFragrance = 0;
 
-      waxOutput.textContent = formatNumber(waxGrams);
+      if (currentMode === 'mlToGr') {
+        primaryVal = inputVal * 0.85;
+        mlForFragrance = inputVal;
+      } else {
+        mlForFragrance = inputVal / 0.85;
+        primaryVal = mlForFragrance;
+      }
+
+      const fragranceMl = (mlForFragrance * percent) / 100;
+
+      primaryOutput.textContent = formatNumber(primaryVal);
       fragranceOutput.textContent = formatNumber(fragranceMl);
       updatePresetActiveState();
     }
+
+    // Events
+    langButtons.forEach((btn) => {
+      btn.addEventListener('click', () => setLanguage(btn.getAttribute('data-lang')));
+    });
+
+    modeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentMode = btn.getAttribute('data-mode');
+        updateModeUI();
+        calculate();
+      });
+    });
 
     presetButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -895,9 +976,24 @@
       });
     });
 
-    volumeInput.addEventListener('input', calculate);
+    amountInput.addEventListener('input', calculate);
     fragranceInput.addEventListener('input', calculate);
 
+    // Εναλλαγή καρτελών (tabs) πινάκων
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        tabButtons.forEach((b) => b.classList.remove('active'));
+        tabPanels.forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + target).classList.add('active');
+      });
+    });
+
+    updateModeUI();
     calculate();
   </script>
 </body>
